@@ -54,6 +54,33 @@ def build_srt(lines, wpm=140, min_seconds=1.2):
     return "\n".join(blocks)
 
 
+def build_ass(lines, wpm=140, min_seconds=1.2):
+    """Build ASS subtitles with word-by-word karaoke highlighting."""
+    header = (
+        "[Script Info]\nTitle: Caption Saathi\nScriptType: v4.00+\n"
+        "PlayResX: 1080\nPlayResY: 1920\n\n"
+        "[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, "
+        "OutlineColour, BackColour, Bold, Alignment, MarginV\n"
+        "Style: Default,Arial,64,&H0000FFFF,&H00FFFFFF,&H00000000,"
+        "&H64000000,1,2,240\n\n"
+        "[Events]\n"
+        "Format: Layer, Start, End, Style, Text\n"
+    )
+    events = []
+    clock = 0.0
+    for line in lines:
+        words = line.split()
+        duration = max(min_seconds, len(words) / wpm * 60)
+        per_word_cs = int(duration * 100 / max(1, len(words)))
+        karaoke = "".join(f"{{\\k{per_word_cs}}}{w} " for w in words).strip()
+        start = format_timestamp(clock).replace(",", ".")[1:]
+        end = format_timestamp(clock + duration).replace(",", ".")[1:]
+        events.append(f"Dialogue: 0,{start},{end},Default,{karaoke}")
+        clock += duration
+    return header + "\n".join(events) + "\n"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("script", help="Text file with your Hindi/Hinglish script")
@@ -62,6 +89,8 @@ def main(argv=None):
                         help="Speaking speed in words per minute (default 140)")
     parser.add_argument("--max-words", type=int, default=6,
                         help="Max words per subtitle line (default 6)")
+    parser.add_argument("--format", choices=["srt", "ass"], default="srt",
+                        help="srt = plain subtitles, ass = word-by-word karaoke")
     args = parser.parse_args(argv)
 
     with open(args.script, encoding="utf-8") as fh:
@@ -72,7 +101,7 @@ def main(argv=None):
         print("Script file is empty.", file=sys.stderr)
         return 1
 
-    srt = build_srt(lines, wpm=args.wpm)
+    srt = build_ass(lines, wpm=args.wpm) if args.format == 'ass' else build_srt(lines, wpm=args.wpm)
     with open(args.out, "w", encoding="utf-8") as fh:
         fh.write(srt)
 

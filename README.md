@@ -38,6 +38,7 @@ Upload the `.srt` to YouTube, or import it into CapCut / Premiere as captions.
 | `--out` | `subtitles.srt` | Output file |
 | `--wpm` | `140` | Speaking speed (words per minute) used for timing |
 | `--max-words` | `6` | Max words per subtitle line |
+| `--format` | `srt` | `srt` plain, `ass` word-by-word karaoke highlight |
 
 ## Why
 
@@ -45,7 +46,7 @@ Most caption tools are paid, English-first, or need your video uploaded to a ser
 
 ## Roadmap
 
-- [ ] Word-by-word karaoke-style captions (ASS format)
+- [x] Word-by-word karaoke-style captions (`--format ass`)
 - [ ] Auto-timing from audio (Whisper)
 - [ ] Roman Hindi → Devanagari conversion
 
