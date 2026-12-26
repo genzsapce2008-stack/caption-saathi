@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caption Saathi — Phone Version</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#0f1115;color:#f2f3f5;padding:20px 16px 40px}
+  h1{font-size:26px;margin:4px 0 2px} .sub{color:#9aa3b2;font-size:14px;margin-bottom:18px;line-height:1.45}
+  label{font-size:13px;color:#c7cdd8;font-weight:600;display:block;margin:16px 0 6px}
+  textarea{width:100%;min-height:130px;background:#171a21;color:#fff;border:1px solid #2a2f3a;border-radius:14px;padding:14px;font-size:16px;line-height:1.5}
+  #out{min-height:170px;font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:pre}
+  input[type=range]{width:100%} .row{display:flex;gap:10px;margin-top:14px}
+  button{flex:1;border:0;border-radius:14px;padding:15px 10px;font-size:16px;font-weight:700;background:#ffd60a;color:#111}
+  button.ghost{background:#222633;color:#fff} .note{color:#9aa3b2;font-size:13px;line-height:1.5;margin-top:16px}
+  #msg{color:#7ee787;font-size:14px;min-height:20px;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>🎬 Caption Saathi</h1>
+<div class="sub">Phone version — script paste karo, SRT captions ready. Koi app, koi sign-up nahi. Yehi tumhara open-source tool hai, ab phone par.</div>
+
+<label for="script">1. Apni script yahan likho / paste karo</label>
+<textarea id="script">रात के तीन बजे थे। दरवाज़े पर किसी ने दस्तक दी। आवाज़ मेरी माँ की थी। लेकिन माँ तो मेरे बगल वाले कमरे में सो रही थी।</textarea>
+
+<label for="wpm">2. Bolne ki speed: <span id="wpmVal">140</span> words/minute</label>
+<input type="range" id="wpm" min="90" max="200" step="10" value="140">
+
+<div class="row"><button id="make">Captions banao</button></div>
+
+<label for="out">3. Ready SRT captions</label>
+<textarea id="out" readonly placeholder="Captions yahan aayenge…"></textarea>
+<div class="row">
+  <button class="ghost" id="copy">Copy karo</button>
+  <button class="ghost" id="dl">.srt download</button>
+</div>
+<div id="msg"></div>
+<div class="note">Video editor (CapCut / VN) me ye .srt file import kar sakte ho, ya copy karke caption ki jagah paste kar sakte ho. Timing bolne ki speed se andaaz se banti hai — video me 1–2 second aage-peeche ho to editor me kheench kar theek kar lena.</div>
+
+<script>
+const $=id=>document.getElementById(id);
+function splitLines(text,maxWords=6){
+  text=text.replace(/\s+/g,' ').trim(); if(!text) return [];
+  const sentences=text.split(/(?<=[।.!?])\s+/); const lines=[];
+  for(const s of sentences){const w=s.split(' ').filter(Boolean);
+    for(let i=0;i<w.length;i+=maxWords){const c=w.slice(i,i+maxWords).join(' ').trim(); if(c)lines.push(c);}}
+  return lines;
+}
+function ts(sec){let ms=Math.round(sec*1000);const h=Math.floor(ms/3600000);ms%=3600000;
+  const m=Math.floor(ms/60000);ms%=60000;const s=Math.floor(ms/1000);ms%=1000;
+  const p=(n,l=2)=>String(n).padStart(l,'0');return `${p(h)}:${p(m)}:${p(s)},${p(ms,3)}`;}
+function buildSrt(lines,wpm){let clock=0;const blocks=[];
+  lines.forEach((line,i)=>{const dur=Math.max(1.2,line.split(' ').length/wpm*60);
+    blocks.push(`${i+1}\n${ts(clock)} --> ${ts(clock+dur)}\n${line}\n`);clock+=dur;});
+  return blocks.join('\n');}
+function make(){const lines=splitLines($('script').value);
+  $('out').value=lines.length?buildSrt(lines,+$('wpm').value):'';
+  $('msg').textContent=lines.length?`✅ ${lines.length} caption lines ban gayi.`:'Script khaali hai — pehle kuch likho.';}
+$('wpm').oninput=()=>{$('wpmVal').textContent=$('wpm').value; if($('out').value)make();};
+$('make').onclick=make;
+$('copy').onclick=async()=>{if(!$('out').value)make();
+  try{await navigator.clipboard.writeText($('out').value);$('msg').textContent='✅ Copy ho gaya.';}
+  catch(e){$('out').select();document.execCommand('copy');$('msg').textContent='✅ Copy ho gaya.';}};
+$('dl').onclick=()=>{if(!$('out').value)make();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([$('out').value],{type:'text/plain'}));
+  a.download='caption-saathi.srt';a.click();URL.revokeObjectURL(a.href);
+  $('msg').textContent='✅ caption-saathi.srt download ho rahi hai.';};
+make();
+</script>
+</body>
+</html>

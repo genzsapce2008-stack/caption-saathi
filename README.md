@@ -4,7 +4,11 @@ Turn a Hindi / Hinglish video script into timed **SRT subtitles** — free, offl
 
 Built for short-form creators (Instagram Reels, YouTube Shorts) who write scripts in Hindi or Hinglish and don't want to pay for caption tools.
 
-## Quick start
+## Phone version (no computer needed)
+
+Open `index.html` in any phone browser, paste your Hindi script, tap **Captions banao**, copy or download the SRT. Works offline.
+
+## Quick start (computer)
 
 ```bash
 python3 caption_saathi.py script.txt --out subtitles.srt
